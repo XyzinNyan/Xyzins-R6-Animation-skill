@@ -14,7 +14,7 @@ A workflow, a toolkit and measured numbers for R6 player animation, built over m
 ## Setup
 - **Toolkit:** `scripts/` in this skill (Python 3 + numpy, scipy, matplotlib; ffmpeg for previews). It never writes inside the skill: outputs go under a work folder (`R6_WORK`, default the current directory). Commands below write `scripts/...` for `<skill>/scripts/...`: run them from the work folder. Layout: `scripts/README.md`.
 - **For Blender export (optional):** Blender 4.2+ or 5, an R6 control rig (built and tested on Aeresei's R6 IK+FK rig), RBXMonkey. Without Blender, `scripts/gen/rbx_export.py` writes a KeyframeSequence `.rbxmx` that Studio imports directly.
-- **Roblox Studio** with an R6 test place for playback proof.
+- **Roblox Studio** with an R6 test place for playback proof. Best setup: the Claude desktop app with the Blender and Roblox Studio connectors, so Claude keys the rig, bakes and play-tests itself (README, "Use it the way it was built").
 - Units are studs. Roblox axes: x right, y up, z back (forward is −z). Speeds are degrees per 30 fps frame (°/f) measured on 60 fps samples (`references/review-and-qa.md`, Units).
 
 ## Start every session

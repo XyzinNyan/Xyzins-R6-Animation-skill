@@ -21,6 +21,19 @@ Not affiliated with or endorsed by Roblox Corporation.
 - **Claude app:** download `xyzin-r6-animation-<version>.skill` from Releases and upload it as a skill (where your plan allows custom skills).
 - **Claude Code / other agents that read Agent Skills:** copy this folder into your skills folder (for Claude Code: `~/.claude/skills/xyzin-r6-animation/`).
 
+## Use it the way it was built
+It was built in the **Claude desktop app**, with Claude driving Blender and Roblox Studio on the same PC. To work the same way:
+1. **Claude desktop app** with this skill added (it runs Python, so code execution must be on).
+2. **Blender 5** with [Aeresei's R6 IK + FK rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig-v222/3586405) and the RBXMonkey add-on. Make a working copy of the rig (the original is never touched):
+   `blender -b "Blender R6.blend" --factory-startup --python scripts/blender/rig_setup.py -- make R6_Combat_Rig.blend`
+3. **Blender connector:** the official Blender Lab MCP. In Claude, add **Blender** from Connectors, install the Blender Lab add-on from lab.blender.org/mcp-server, and start its server in Blender. It runs AI-written code in Blender, so save your work first.
+4. **Roblox Studio connector:** built into Studio. Open **Assistant → … → Manage MCP Servers**, turn on **Enable Studio as MCP server**, then under **Quick connect** turn on **Claude Desktop**. Use a private test place that spawns R6.
+5. **A work folder** for your references, exports and previews. Tell Claude where it is (it's `R6_WORK` for the scripts).
+6. **A drills log and a ratings board:** ask Claude to make both (layout in `references/ratings-template.md`). Rate every clip there; your ratings become your own house rules.
+7. **First session:** "Run the selftest, then the Blender smoke test on my rig copy at <path>." Both should say ALL GOOD. Then ask for anything: "match this run from my library", "make a 3-hit sword combo", "give my character an idle with attitude".
+
+Without Blender or Studio connected, the skill still works: it previews without Blender and writes `.rbxmx` clips you import into Studio yourself.
+
 ## Requirements
 - **Always:** Python 3 (tested on 3.13) with numpy, scipy and matplotlib; ffmpeg for previews and video breakdowns. Check with `python scripts/selftest.py` → ALL GOOD.
 - **Studio:** Roblox Studio and a test place that spawns R6, for playback proof. Clips import as KeyframeSequences (`.rbxmx` straight from the toolkit, or through RBXMonkey).

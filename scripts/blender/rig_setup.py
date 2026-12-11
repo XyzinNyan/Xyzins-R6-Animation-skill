@@ -15,8 +15,8 @@ Read 2026-10-12 from the author's working copy (read-only background Blender 5.2
     props P_Book, P_Tome, P_Tab* (fairy/blender/fairy_job_*.py). check() lists them as missing on a rebuilt copy.
 
 Run with Blender in the background (no scipy needed), never on the file the user has open:
-    blender -b "<path>/Blender R6.blend" --factory-startup --python toolkit/blender/rig_setup.py -- make <new R6_Combat_Rig.blend>
-    blender -b "<rig copy>.blend" --factory-startup --python toolkit/blender/rig_setup.py -- check
+    blender -b "<path>/Blender R6.blend" --factory-startup --python scripts/blender/rig_setup.py -- make <new R6_Combat_Rig.blend>
+    blender -b "<rig copy>.blend" --factory-startup --python scripts/blender/rig_setup.py -- check
 `make` refuses to overwrite an existing file. `check` prints one JSON line "RIG_SETUP>>{...}" (ok = rig + every camera and
 the ground match the numbers below; assets are reported, not required).
 """
