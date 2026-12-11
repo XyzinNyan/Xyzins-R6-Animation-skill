@@ -55,16 +55,16 @@ CATEGORY_OVERRIDES = {}
 
 # move type from the clip name (first match wins); metrics refine it below
 CATS = [
-    ("hit_reaction", r"hitreaction|blocked_?hit|blockinghit|parryed|blockbroken|grip victim|knocked ?down|stun"),
+    ("hit_reaction", r"hitreaction|blocked_?hit|blockinghit|blockhit|^hit_?(l|r|left|right|front|back)$|hurt|flinch|stagger|parryed|blockbroken|grip victim|knocked ?down|stun"),
     ("block", r"^block|guard"),
     ("clash", r"clash"),
     ("grab", r"^grip$|grab"),
     ("attack_heavy", r"m2|slam|uptilt|downslam|heavy|rskill|rightclick|skill"),
-    ("attack", r"^hit ?\d|combat\d|combo|punch|kick|slash|default_\d|attack"),
+    ("attack", r"^hit[ _]?\d|combat\d|combo|punch|jab|cross|hook|uppercut|kick|slash|default_\d|attack"),
     ("dash", r"dash"),
     ("roll", r"roll"),
     ("wallrun", r"wall ?run"),
-    ("ledge_climb", r"ledge|climb"),
+    ("ledge_climb", r"ledge|climb|vault"),
     ("slide", r"slide|난간"),
     ("transition", r"end\b|end_|stop|^to|foot_"),
     ("strafe", r"side|left|right|back"),
