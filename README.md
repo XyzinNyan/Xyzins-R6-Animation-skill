@@ -24,7 +24,7 @@ Not affiliated with or endorsed by Roblox Corporation.
 ## Use it the way it was built
 It was built in the **Claude desktop app**, with Claude driving Blender and Roblox Studio on the same PC. To work the same way:
 1. **Claude desktop app** with this skill added (it runs Python, so code execution must be on).
-2. **Blender 5** with [Aeresei's R6 IK + FK rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig-v222/3586405) and the RBXMonkey add-on. Make a working copy of the rig (the original is never touched):
+2. **Blender 5** with [Aeresei's R6 IK + FK rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig/3586405) and the RBXMonkey add-on. Make a working copy of the rig (the original is never touched):
    `blender -b "Blender R6.blend" --factory-startup --python scripts/blender/rig_setup.py -- make R6_Combat_Rig.blend`
 3. **Blender connector:** the official Blender Lab MCP. In Claude, add **Blender** from Connectors, install the Blender Lab add-on from lab.blender.org/mcp-server, and start its server in Blender. It runs AI-written code in Blender, so save your work first.
 4. **Roblox Studio connector:** built into Studio. Open **Assistant → … → Manage MCP Servers**, turn on **Enable Studio as MCP server**, then under **Quick connect** turn on **Claude Desktop**. Use a private test place that spawns R6.
@@ -37,7 +37,7 @@ Without Blender or Studio connected, the skill still works: it previews without 
 ## Requirements
 - **Always:** Python 3 (tested on 3.13) with numpy, scipy and matplotlib; ffmpeg for previews and video breakdowns. Check with `python scripts/selftest.py` → ALL GOOD.
 - **Studio:** Roblox Studio and a test place that spawns R6, for playback proof. Clips import as KeyframeSequences (`.rbxmx` straight from the toolkit, or through RBXMonkey).
-- **Optional, for Blender:** Blender 4.2+ or 5, an R6 control rig (built on [Aeresei's R6 IK + FK Blender Rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig-v222/3586405); download it there) and the RBXMonkey add-on and Studio plugin. Run the Blender smoke test once (`references/blender-export.md`).
+- **Optional, for Blender:** Blender 4.2+ or 5, an R6 control rig (built on [Aeresei's R6 IK + FK Blender Rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig/3586405); download it there) and the RBXMonkey add-on and Studio plugin. Run the Blender smoke test once (`references/blender-export.md`).
 - **Your references:** see "Bringing in references" below.
 
 ## Bringing in references

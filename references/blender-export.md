@@ -1,6 +1,6 @@
 # Blender → RBXMonkey → Studio
 
-Built on Aeresei's R6 IK+FK rig ([DevForum](https://devforum.roblox.com/t/r6-ik-fk-blender-rig-v222/3586405); download it there, it isn't bundled) and RBXMonkey 3.0.1, Blender 5. Scripts: `scripts/blender/` (`drive_rig.py`, `bake.py`, `serve.py`, `rig_setup.py`, `selftest_blender.py`). The rig has been updated since (V2.22 at the time of writing); if your copy names its bones differently, `selftest_blender` fails at its first check: adapt the names in `drive_rig.py` before keying anything.
+Built on Aeresei's R6 IK+FK rig ([DevForum](https://devforum.roblox.com/t/r6-ik-fk-blender-rig/3586405); download it there, it isn't bundled) and RBXMonkey 3.0.1, Blender 5. Scripts: `scripts/blender/` (`drive_rig.py`, `bake.py`, `serve.py`, `rig_setup.py`, `selftest_blender.py`). Tested on rig V2.2 and V2.5 (the smoke test passes on both in Blender 5.3.1). If a later version names its bones differently, `selftest_blender` fails at its first check: adapt the names in `drive_rig.py` before keying anything.
 
 ## The rig
 - **Never edit the original rig file;** work on a copy (`python scripts/blender/rig_setup.py make` adds the preview cameras and ground to a NEW copy; `check` compares any copy with the expected setup; set `R6_RIG_BLEND` to it). Animation goes on the control armature (`__PrimaryArmature`) with every constraint live. **Never mute the export armature's (`InternalArmature`) constraints or key it directly:** that replaces the rig.
