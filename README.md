@@ -48,6 +48,9 @@ Without Blender or Studio connected, the skill still works: it previews without 
 ## Make it yours
 `references/house-style.md` is the taste layer: calm torso, detached limbs, flat soles, upright stances, no shake after contact. These came from one animator's ratings. Change the defaults, delete rules you don't want, and add your own from your ratings; keep the matching gates in `references/review-and-qa.md` in step. Everything else is measurement, technique and API facts.
 
+## Problems and ideas
+Open an issue on this repo's [Issues](https://github.com/XyzinNyan/Xyzins-R6-Animation-skill/issues) tab. Say which step failed (self-test, Blender smoke test, Studio export, a generator), paste the error or the self-test output, and include your Python and Blender versions.
+
 ## Credits
 - Jespone's Guide to Animations (Roblox DevForum) for the core principles.
 - Aeresei's R6 IK + FK Blender Rig, RBXMonkey, and the Roblox Creator documentation.
