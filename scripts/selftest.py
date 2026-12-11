@@ -444,5 +444,30 @@ with _tf2.TemporaryDirectory() as _td:
     _s = _lib.sources(_td)
     check(sorted(_s) == ["combatpack", "locomotion"], f"library.sources finds every <Set>_<n>.json dump: {sorted(_s)}")
 
+print("\n23. carrying a reference near 1:1 (ref/carry.py): reference frame -> pose key -> frame is exact; a clip read from a dump")
+import carry as _carry, dash2 as _d2, tempfile as _tf3
+_k = _d2.P(T=[37, 21, -13, 0.2, -0.3, 0.15], H=[-24, 11], RA=[118, 22, 0.3, -0.4, -0.45], LA=[-40, 15, 0.1, 0.05, 0.3],
+           RL=[35, 8, 0.0, -0.1, -0.2], LL=[-60, -5, 0.05, -0.3, 0.4])
+_k2 = _carry.from_frame(_d2.pose(_k))
+_err = max(abs(a - b) for g in _k for a, b in zip(_k[g], _k2[g]))
+check(_err < 1e-9, f"a made-up pose -> from_frame -> the same key (max error {_err:.1e}); dash2.pose is its exact inverse")
+_fr = _d2.build([(0, _k), (20, _d2.Z), (40, _k)], lambda f: 0.0)
+_back = _d2.build(_carry.keys(_fr, [(0, 0), (20, 20), (40, 40)]), lambda f: 0.0)
+_gap = max(float(np.abs(a[p][0] - b[p][0]).max()) for a, b in zip(_fr, _back) for p in a)
+check(_gap < 1e-6, f"a clip carried key for key and rebuilt matches its source frame for frame ({_gap:.1e} studs)")
+with _tf3.TemporaryDirectory() as _td:
+    _I = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+    _key = {"t": 0, "poses": {p: {"cf": [0, 0, 0] + _I, "w": 1, "es": "Linear", "ed": "In"} for p in kfseq.ORDER}}
+    json.dump({"rigname": "R6", "joints": joints, "anims": [{"name": "Rest", "loop": False, "priority": "Action",
+               "keys": [_key, dict(_key, t=1)]}]}, open(os.path.join(_td, "Synthetic_1.json"), "w"))
+    _old = _lib.INDEX; _lib.INDEX = os.path.join(_td, "index.json")
+    try:
+        _lib.build(_td)
+        _rk = _carry.from_frame(_carry.frames("synthetic/Rest", _td)[0])
+        _rerr = max(abs(a - b) for g in _rk for a, b in zip(_rk[g], _d2.Z[g]))
+        check(_rerr < 1e-6, f"a dump in the library -> carry.frames -> from_frame gives the rest key at rest ({_rerr:.1e})")
+    finally:
+        _lib.INDEX = _old
+
 print("\nALL GOOD" if ok else "\nSELFTEST FAILED")
 sys.exit(0 if ok else 1)

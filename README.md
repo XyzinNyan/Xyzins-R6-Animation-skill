@@ -1,6 +1,10 @@
 # Xyzin's R6 Animation skill
 
-A free Claude skill for Roblox **R6** character animation: runs, M1 chains, kicks, dashes, slams, weapon sets, personality idles, parkour, emotes and dances. It gives Claude a workflow (reference → graph → author from numbers → QA gates → critic → previews → Studio), a Python toolkit, and measured numbers from many rated versions, so even a vague prompt ("make a cool run") comes out playable.
+A free Claude skill for Roblox **R6** character animation: runs, M1 chains, kicks, dashes, slams, weapon sets, personality idles, parkour, emotes and dances.
+
+**What it does best: blocks a reference near 1:1.** Give it an animation (a Roblox clip, a Mixamo clip or a video) and it carries the reference's key poses into an R6 pose model, graphs ours against it channel by channel (torso within ~2°, limbs within ~10°), and changes only what R6, the game or the house style needs, naming each change on the graph. With no reference, it works from measured numbers, so even a vague prompt ("make a cool run") comes out playable.
+
+Around that: QA gates, a critic loop, previews from the in-game camera, and export through Blender or straight to a Studio KeyframeSequence.
 
 Not affiliated with or endorsed by Roblox Corporation.
 
@@ -21,7 +25,12 @@ Not affiliated with or endorsed by Roblox Corporation.
 - **Always:** Python 3 (tested on 3.13) with numpy, scipy and matplotlib; ffmpeg for previews and video breakdowns. Check with `python scripts/selftest.py` → ALL GOOD.
 - **Studio:** Roblox Studio and a test place that spawns R6, for playback proof. Clips import as KeyframeSequences (`.rbxmx` straight from the toolkit, or through RBXMonkey).
 - **Optional, for Blender:** Blender 4.2+ or 5, an R6 control rig (built on [Aeresei's R6 IK + FK Blender Rig](https://devforum.roblox.com/t/r6-ik-fk-blender-rig-v222/3586405); download it there) and the RBXMonkey add-on and Studio plugin. Run the Blender smoke test once (`references/blender-export.md`).
-- **Your own references (optional):** dump KeyframeSequences you have the right to use with `scripts/studio/export_keyframes.lua` and build a library (`references/video-and-reference-numbers.md`). Mixamo clips: download them yourself and keep them local (Adobe's terms).
+- **Your references:** see "Bringing in references" below.
+
+## Bringing in references
+1. **Roblox clips** (near 1:1): open a place with animations you made or have the rights to, paste `scripts/studio/export_keyframes.lua` into the command bar (set `ROOTS` to the rig or folder), and copy each part it writes into ServerStorage → R6Exports into one file, `<SetName>_1.json`, in your work folder's `studio_dump/`. Then run `python scripts/ref/library.py build studio_dump` once. With a Studio MCP, Claude can do all of this for you.
+2. **Mixamo clips:** download at 60 fps, then `blender -b --factory-startup --python scripts/blender/mixamo_sample.py -- clip.fbx mixamo_ref/clip.json`. Keep the FBX and the JSON local (Adobe's terms).
+3. **Videos:** attach the clip. The skill matches the timing and blocks the poses by eye from numbered contact sheets.
 
 ## Make it yours
 `references/house-style.md` is the taste layer: calm torso, detached limbs, flat soles, upright stances, no shake after contact. These came from one animator's ratings. Change the defaults, delete rules you don't want, and add your own from your ratings; keep the matching gates in `references/review-and-qa.md` in step. Everything else is measurement, technique and API facts.

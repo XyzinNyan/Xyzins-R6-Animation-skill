@@ -22,9 +22,10 @@ The code behind the skill. Python 3 + numpy, scipy, matplotlib; ffmpeg for previ
 | `critic/r6render.py` | Previews without Blender: `render_clip(frames, weapon_fn, out_mp4, title='')` → an mp4 of the 3/4, side and in-game back views (one-shots at normal then half speed). `weapon_fn(P)` returns grip axes or None. |
 | `ref/kfseq.py` | Reads KeyframeSequence dumps exactly like Roblox (`load`, `frames`, `summary`, `pose_world`). |
 | `ref/library.py` | Your reference library: `build <dump_dir>`, `find <category or words>`, `show`, `sheet`, `compare <module> <clip> <category>`. Index and catalog live in the dump folder. |
-| `ref/mixamo.py` | Reads your own Mixamo clips once sampled to JSON (`load`, `blade_dir`, `elev_az`, `arm_angles`). |
+| `ref/carry.py` | **Near 1:1 reference matching:** `frames(clip_id)` from your library, `from_frame(frame)` → a pose key for `gen/dash2.build`, `keys(frames, [(ref f, our f), ...])`, `blend(a, b, w)`. |
+| `ref/mixamo.py` | Reads your own Mixamo clips once converted (`load`, `blade_dir`, `elev_az`, `arm_angles`). |
 | `ref/clip_breakdown.py` | Video breakdown, timing only: `analyze <clip> <out>` (shots, numbered sheets, held drawings, camera moves, flashes). `synth_clips.py` = its synthetic tests. |
-| `studio/export_keyframes.lua` | Dump KeyframeSequences out of Studio as JSON for the library. |
+| `studio/export_keyframes.lua` | Dump KeyframeSequences out of Studio as JSON for the library: `OUTPUT = "script"` (command bar: parts in ServerStorage.R6Exports to copy) or `"return"` (a Studio MCP). |
 | `studio/clip_to_luau.py`, `rbxanim_to_json.py`, `import_clip.lua`, `import_direct.py` | Get a baked clip into Studio as a KeyframeSequence (see `references/dashes-and-in-game.md`). |
 | `studio/r6_playtest.lua`, `PLAYTEST.md` | Stock R6 play test under each `Workspace.Retargeting` mode. |
 | `studio/idle_reroll_test.lua` | Checks the stock Animate idle re-roll with and without an "End" key. |
@@ -34,6 +35,7 @@ The code behind the skill. Python 3 + numpy, scipy, matplotlib; ffmpeg for previ
 | `blender/serve.py` | A local HTTP server that hands clip JSON to `studio/import_clip.lua`. |
 | `blender/rig_setup.py` | `make` a working copy of your rig with the preview cameras and ground; `check` any copy. |
 | `blender/selftest_blender.py` | Blender smoke test on a temp copy of your rig (`launch()` inside Blender). |
+| `blender/mixamo_sample.py` | A Mixamo FBX → the JSON `ref/mixamo.py` reads: `blender -b --factory-startup --python mixamo_sample.py -- clip.fbx out.json`. |
 | `_selftest/` | The golden M1_Jab_v4 clip and its bake, for the smoke tests. |
 | `paths.py` | Every folder in one place; env vars `R6_WORK`, `R6_STUDIO_DUMP`, `MIXAMO_REF`, `R6_EXPORTS`, `R6_RIG_DRIVEN`, `R6_STUDIO_IMPORT`, `R6_RIG_BLEND`, `R6_BLENDER`, `R6_OUT`. |
 | `selftest.py` | End-to-end check of everything that runs without Blender or Studio. |

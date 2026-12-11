@@ -1,6 +1,10 @@
---[[ Export KeyframeSequences (exact keyframe data) as JSON for toolkit/ref/kfseq.py.
-Run in Studio (Edit) via the command bar or Claude's execute_luau. Set the CONFIG block, run, save the returned string as
-<name>.json (if it is longer than CHUNK characters, run again with PART = 2, 3, ... and concatenate the pieces).
+--[[ Export KeyframeSequences (exact keyframe data) as JSON for scripts/ref/kfseq.py and ref/library.py.
+Run in Studio (Edit). Set the CONFIG block, then:
+  - Command bar (no plugins needed): OUTPUT = "script". The JSON goes into ServerStorage.R6Exports as <NAME>_part1, _part2, ...
+    Open each part, select all, copy, and paste them in order into one text file saved as <NAME>_1.json in your
+    studio_dump folder (one file per rig: <NAME>_1.json, <NAME>_2.json, ...). Delete R6Exports afterwards.
+  - Claude with a Studio MCP (execute_luau): OUTPUT = "return" hands back part PART (longer than CHUNK characters: run
+    again with PART = 2, 3, ... and concatenate the pieces, dropping each part's first line).
 
 Sources (any mix):
   ROOTS : instances searched recursively for KeyframeSequences (an AnimSaves folder, a rig model, a folder of rigs)
@@ -15,6 +19,7 @@ local CONFIG = {
 	NAME = "export",
 	CHUNK = 180000,
 	PART = 1,
+	OUTPUT = "script", -- "script" (command bar) or "return" (execute_luau)
 }
 
 local HttpService = game:GetService("HttpService")
@@ -94,5 +99,23 @@ end
 local j, rigname = joints(CONFIG.RIG)
 local s = HttpService:JSONEncode({ rigname = rigname, joints = j, anims = anims })
 local parts = math.ceil(#s / CONFIG.CHUNK)
+if CONFIG.OUTPUT == "script" then
+	local ss = game:GetService("ServerStorage")
+	local folder = ss:FindFirstChild("R6Exports") or Instance.new("Folder")
+	folder.Name = "R6Exports"
+	folder.Parent = ss
+	for k = 1, parts do
+		local name = string.format("%s_part%d", CONFIG.NAME, k)
+		local old = folder:FindFirstChild(name)
+		if old then old:Destroy() end
+		local m = Instance.new("ModuleScript")
+		m.Name = name
+		m.Source = s:sub((k - 1) * CONFIG.CHUNK + 1, k * CONFIG.CHUNK)
+		m.Parent = folder
+	end
+	print(string.format("%d anims, %d chars -> ServerStorage.R6Exports.%s_part1..%d: paste them in order into %s_1.json",
+		#anims, #s, CONFIG.NAME, parts, CONFIG.NAME))
+	return
+end
 local a = (CONFIG.PART - 1) * CONFIG.CHUNK + 1
 return string.format("--%s part %d/%d (%d anims, %d chars)--\n", CONFIG.NAME, CONFIG.PART, parts, #anims, #s) .. s:sub(a, a + CONFIG.CHUNK - 1)

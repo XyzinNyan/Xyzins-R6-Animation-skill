@@ -1,9 +1,11 @@
 ---
 name: xyzin-r6-animation
-description: Use for Roblox R6 character animation, even vague requests ("make a cool run", "a sword combo", "a dash", "an idle with attitude"): combat moves, locomotion, dashes, idles, emotes and weapon sets, authored from measured numbers, checked with QA gates, exported through Blender and RBXMonkey or straight to a KeyframeSequence, and played through the Animator.
+description: Use for Roblox R6 character animation, even vague requests ("make a cool run", "a sword combo", "a dash", "an idle with attitude", "match this animation"). Blocks a reference near 1:1 (its keyframes carried into an R6 pose model and graphed channel by channel), adapts it to R6 and the house style, checks it with QA gates, and exports through Blender and RBXMonkey or straight to a KeyframeSequence.
 ---
 
 # Xyzin's R6 Animation skill
+
+**The core: block a reference near 1:1.** A reference's keyframes are carried into the pose model (`scripts/ref/carry.py`), graphed against ours channel by channel (torso within ~2°, limbs within ~10°), and changed only where a house rule, an R6 limit or the game needs it, with each change named on the graph. From video, the timing is matched and the poses are blocked by eye.
 
 A workflow, a toolkit and measured numbers for R6 player animation, built over many rated versions of runs, M1 chains, kicks, dashes, slams, weapon sets, personality idles, parkour, emotes and dances. Everything here was measured from reference animations, taken from the Roblox docs and community guides (Jespone's Guide to Animations on the DevForum), or learned from ratings. **Don't invent rules:** if something isn't covered, measure a reference or look it up, and record where the number came from.
 
@@ -22,8 +24,8 @@ A workflow, a toolkit and measured numbers for R6 player animation, built over m
 
 ## Every request
 1. **Classify:** locomotion loop, one-shot action, movement skill (it needs a gameplay function that moves the character, not just a clip, U24), emote or dance, weapon set. Pick the Animate slot or the priority. It's for a player character: it must play on a stock R6 through its Animator.
-2. **Reference:** `python scripts/ref/library.py find <category>` if the person has a library; otherwise ask for a KeyframeSequence (best), a video, or block from the numbers here. **Graph its channels before choosing poses** (`ref_graph.channels`): contact sheets alone mislead.
-3. **Block the poses by eye from the reference, R6-styled, pose to pose (U26).** Never drive limbs from a pose tracker, mocap or a fitted skeleton; video may only set timing and inform numbers.
+2. **Reference:** `python scripts/ref/library.py find <category>` if the person has a library; otherwise ask for a KeyframeSequence (best: `scripts/studio/export_keyframes.lua` gets it out of Studio), a Mixamo clip (`scripts/blender/mixamo_sample.py`), a video, or block from the numbers here. **Graph its channels before choosing poses** (`ref_graph.channels`): contact sheets alone mislead.
+3. **Block from the reference.** Studio clips: carry its key poses near 1:1 with `carry.keys(carry.frames(clip), [(ref frame, our frame), ...])` and put house timing around them (`dash2.build`). Video and Mixamo: block the poses by eye, R6-styled, pose to pose (U26). Never drive limbs from a pose tracker, mocap or a fitted skeleton.
 4. **Author a `gen/` module** from the closest example (table below), then spline.
 5. **Graph ours against the reference (U25)** with `ref_graph.plot` / `rms` over the matched window, and name every deliberate deviation on the graph. Ship the graph.
 6. **Gates, then a fresh critic** (`references/review-and-qa.md`): `python scripts/critic/critic_tools.py <module> <outdir>`. Stop at "ship" or after 3 rounds.
@@ -84,7 +86,8 @@ How the runs went, as a guide to the feedback to expect: a first run from sprint
 | Real-speed spinning hook kick (8/10) | `kspin3.py` |
 | Action run (approved) | `run5.py` |
 | Running cross, out of the run | `dash1.py` |
-| Directional dash framework | `dash2.py` |
+| Directional dash framework (the carried-pose limb model) | `dash2.py` |
+| Carry a reference's poses near 1:1 | `../ref/carry.py` |
 | Heavy-weapon slams and jump slams | `slam2.py` |
 | Greatsword set, personality idles, movement set | `gsword.py`, `gs_*.py`, `gs_persona_*.py`, `mv_*.py`, `move_set.py` |
 | Parkour set | `pk_*.py` |

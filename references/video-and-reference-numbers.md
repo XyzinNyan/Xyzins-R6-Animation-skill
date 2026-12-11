@@ -1,17 +1,28 @@
 # References: Studio clips, packs, videos, dances, emotes, real-life moves
 
 ## Contents
-Studio references and the library · Working with animation packs · Measuring a reference video · 2D and anime references · Dances from a video · Emotes · Real-life references
+Carrying a reference near 1:1 · Studio references and the library · Mixamo clips · Working with animation packs · Measuring a reference video · 2D and anime references · Dances from a video · Emotes · Real-life references
+
+## Carrying a reference near 1:1 (`scripts/ref/carry.py`)
+- **What it does:** `carry.frames('<set>/<clip>')` reads a clip from your library at 60 fps; `carry.from_frame(frame)` turns one reference frame into a pose key (torso yaw/pitch/roll + offset, head yaw/pitch, each limb [swing, abduction, detach x, y, z] in torso space); `carry.keys(frames, [(ref frame, our frame), ...])` does it for the key poses. `dash2.build(keys, planted)` turns keys back into frames; `dash2.pose()` is `from_frame`'s exact inverse (selftest 23). Limb twist is dropped (R6 can't show it).
+- **How a carried clip is built:** pick the reference's key poses (contact, apex, extremes) and carry them at the frames where they should land in ours; put house timing around them (`carry.blend` for anticipation, landings and settles); then change a key only where a U rule (the U3 speed cap, a calm torso), an R6 limit or the game needs it. Every change is named on the graph.
+- **Proven:** a dash carried from three reference keys landed within 1° on the torso and 1–7° on the legs over the carried window, after a version blocked from contact sheets was 57° off in yaw. Jumps, falls, landings, hit reactions and blocks were all built this way.
+- **Check:** `ref_graph.plot` and `ref_graph.rms` over the carried window (torso ≤ ~2°, limb swings ≤ ~10°), shipped with the clip.
+- Studio clips only. From video, carry the timing, not the poses (U26).
 
 ## Studio references and the library (best)
 - **Exact KeyframeSequences beat any video fit.** Ask for them first when the reference is Roblox footage.
-- **Build your library:** dump KeyframeSequences with `scripts/studio/export_keyframes.lua` (a few clips; it follows `AnimSaves` links) into `<work>/studio_dump/` as `<Set>_<n>.json` (whole sets: chunk files under ~900 KB, or post them to a local receiver). Optional `studio_dump/sources.json` `{"<set>": "<creator / where it came from>"}` credits each set; `categories.json` fixes clips whose names mislead. Then `python scripts/ref/library.py build <work>/studio_dump` measures every clip with the same code as ours (`index.json` + `CATALOG.md` in that folder).
+- **Build your library:** run `scripts/studio/export_keyframes.lua` (it follows `AnimSaves` links). From the command bar (`OUTPUT = "script"`) it writes the JSON into ServerStorage → R6Exports as parts; paste them in order into one `<Set>_<n>.json` (one file per rig) in `<work>/studio_dump/`. Through a Studio MCP (`OUTPUT = "return"`) Claude saves the parts itself. Optional `studio_dump/sources.json` `{"<set>": "<creator / where it came from>"}` credits each set; `categories.json` fixes clips whose names mislead. Then `python scripts/ref/library.py build <work>/studio_dump` measures every clip with the same code as ours (`index.json` + `CATALOG.md` in that folder).
 - **Use it:** `library.py find <category or words>` (attack, attack_heavy, hit_reaction, block, clash, dash, run, walk, strafe, transition, idle, jump, fall, land, roll, slide, wallrun, ledge_climb, crouch_prone, grab, emote...); `sheet <set>/<clip> <dump_dir> out.png` to look; `compare <module> <clip> <category>` for ours vs the references. **Sheets only orient you; read the numbers with `ref_graph.channels()` before authoring** (a dash built from sheets was 57° off in yaw).
 - `scripts/ref/kfseq.py` reads dumps exactly like Roblox: limb in torso space = `C0·Pose.CFrame·C1⁻¹`, detach = `C0.Rotation·Pose.Position`, weight-0 placeholder poses skipped, per-pose easing. Bake at 60 fps and read easing from the spacing.
 - A rig's `AnimSaves` ObjectValue points at `ServerStorage.RBX_ANIMSAVES.<rig>`, where the editor keeps its clips. For a few clips, measure straight in Luau (per keyframe the formulas above) and return a compact CSV.
 - **When someone points at a pose in Studio** ("the leg at 0.28"): read the selected model's part CFrames relative to its HumanoidRootPart (find the Model with a Humanoid in the selection; it can change under you), match them against the dumped clips at that time (`kfseq.pose_world`) to find the exact clip, and measure the whole cycle.
 - **Graph before posing (U25):** `ref_graph.plot([(ours, fr, None), (ref, ref_fr, warp)], chans, png)` and `ref_graph.rms(...)` over the matched window; a warp = list of (ref frame, our frame) anchors.
 - Packs measured for the numbers in these files: Combat Animations, Dash Animations by Nugget, Evade Animations, Parkour Animations, High Quality R6 Combat Animations, anims by haynob (locomotion with start/stop transitions, low-HP, crouch, slide, roll, swim, emotes; fighter M1s, skills, grabs), BestRunAnimR6. A sword pack turned out to be R15 (not usable for R6 numbers).
+
+## Mixamo clips
+- Download at 60 fps (Mixamo's frames-per-second option), one at a time, yourself. Convert each with `blender -b --factory-startup --python scripts/blender/mixamo_sample.py -- clip.fbx <work>/mixamo_ref/clip.json` (27 joint positions + 7 orientations per frame; about a second per clip). `ref/mixamo.py` reads them (`load`, `blade_dir`, `elev_az`, `arm_angles`).
+- They're a different skeleton, so block R6 poses from them by eye (U26) and use their numbers for timing, arcs, contacts and travel (`weapons-and-stances.md`). Keep the FBX and the JSON local (Adobe's terms).
 
 ## Working with animation packs and existing games
 - **Code often drives the timing, not the clip:** dashes and vaults may play at `Length × scale` and last a fixed time; a land may play at 2×. Real time = saved length ÷ playback speed. Find how the game plays a clip (priority, `AdjustSpeed`, who stops it) before judging its speed.
